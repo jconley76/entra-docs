@@ -4,8 +4,9 @@ description: Learn how to configure automatic assignments based on rules for an 
 author: markwahl-msft
 ms.subservice: entitlement-management
 ms.topic: how-to
-ms.date: 06/26/2024
+ms.date: 08/17/2026
 ms.reviewer: mwahl
+ai-usage: ai-assisted
 #Customer Intent: As an IT admin, I want to configure automatic assignment policies for an access package so that I can automatically assign access based on rules.
 ---
 # Configure an automatic assignment policy for an access package in entitlement management
@@ -65,7 +66,16 @@ To create a policy for an access package, you need to start from the access pack
    > [!NOTE]
    > At this time, Entitlement management will automatically create a dynamic security group corresponding to each policy, in order to evaluate the identities in scope. This group should not be modified except by Entitlement Management itself.  This group can also be modified or deleted automatically by Entitlement Management, so don't use this group for other applications or scenarios.
 
-1. Microsoft Entra ID evaluates the identities in the organization that are in scope of this rule, and creates assignments for those identities who don't already have assignments to the access package. A policy can include at most 15,000 identities in its rule. It can take several minutes for the evaluation to occur, or for subsequent updates to identities' attributes to be reflected in the access package assignments.
+1. Microsoft Entra ID evaluates the identities in the organization that are in scope of this rule, and creates assignments for those identities who don't already have assignments to the access package. A policy can include at most 15,000 identities in its rule. The initial evaluation, and any subsequent updates to identities' attributes, aren't reflected in the access package assignments immediately. For more information, see [Processing time for automatic assignments](#processing-time-for-automatic-assignments).
+
+## Processing time for automatic assignments
+
+Automatic assignment policies build on [Microsoft Entra dynamic group processing](../identity/users/manage-dynamic-group.md), so assignment changes aren't applied in real time. Plan for the following behavior:
+
+- Dynamic group processing can take more than 24 hours to complete.
+- Completing dynamic group membership processing doesn't immediately create or remove the corresponding assignments. Automatic assignment policies evaluate membership changes separately, which adds more delay before resources are delivered or removed.
+- Smaller volumes of changes are usually processed within 24 hours. When a policy generates a large number of changes, such as thousands of assignments across multiple policies, processing typically begins within 24 hours but can take several days to finish delivering resource access.
+- Processing time also depends on the overall assignment request volume in your tenant. Two users with the same attribute change aren't guaranteed to be processed at the same time.
 
 ## Create an automatic assignment policy programmatically
 
